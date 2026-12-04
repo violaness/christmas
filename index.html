@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas Presents</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<meta name="apple-mobile-web-app-title" content="Presents">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2F5C1A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* VOICE warm, playful, tidy: a family Christmas ledger
+   IDEA a gift ledger hung with baubles, in the Violaness studio colours
+   PICTURE the people board: one card per person with a budget bar
+   COLOUR forest and paper, bright green for progress, holly berry for overspend
+   TYPE Special Elite for headings and figures, system sans for reading
+   LAYOUT green header band with totals, sticky tabs, cards, bottom sheets */
+:root{color-scheme:light dark;--bg:light-dark(#FBF9F3,#0c1a0f);--card:light-dark(#fff,#132717);--ink:light-dark(#05270B,#eef3e6);--mute:light-dark(#566a59,#a3b8a6);--line:light-dark(#e4e0d2,#25412b);--forest:#2F5C1A;--green:#8AB640;--steel:light-dark(#29789E,#46C6E5);--berry:light-dark(#B3262E,#ff7a7a);--soft:light-dark(#f1efe6,#18301c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,.ty{font-family:"Special Elite",Georgia,serif;font-weight:400}
+h2{font-size:26px;line-height:1.1;margin:0 0 8px}h3{font-size:19px;margin:0 0 6px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;width:100%;min-height:44px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{min-height:70px;resize:vertical}
+:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--forest);border-color:var(--forest);color:#FBF9F3}
+.btn.warn{color:var(--berry);border-color:currentColor;background:transparent}
+.link{background:none;border:0;padding:4px 2px;color:var(--steel);text-decoration:underline;cursor:pointer;min-height:32px}
+.bar{display:block;height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:6px;transition:width .4s ease}
+.bar.over i{background:var(--berry)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--forest);color:#FBF9F3;padding:0 max(5vw,16px) 20px;position:relative;overflow:hidden}
+.garland{position:absolute;top:0;right:0;width:min(640px,100%);height:auto;pointer-events:none}
+.hero-in{max-width:1100px;margin:0 auto;position:relative;padding-top:72px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-size:clamp(32px,6.5vw,50px);line-height:1.05;margin:0;text-wrap:balance}
+.count{margin:4px 0 0;color:#d4ecaa;font-size:17px}
+.tools{display:flex;gap:8px}
+.tools select,.ghost{width:auto;min-height:44px;background:rgba(255,255,255,.12);color:#FBF9F3;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:0 12px;cursor:pointer}
+.tools select option{color:#05270B}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 12px}
+.stat{background:rgba(0,0,0,.2);border-radius:12px;padding:10px 14px}
+.stat>span,.stat>label{display:block;font-size:13px;color:#d9e8c8}
+.stat b,.bin{display:block;font-family:"Special Elite",Georgia,serif;font-weight:400;font-size:clamp(22px,5vw,32px);line-height:1.2;white-space:nowrap}
+.bin{display:flex;align-items:baseline}
+.bin input{background:transparent;border:0;border-bottom:1px dashed rgba(255,255,255,.5);border-radius:0;color:#FBF9F3;font:inherit;padding:0 2px;min-height:0;height:1.3em}
+.bin input::placeholder{color:rgba(255,255,255,.5)}
+.hero .bar{height:12px;background:rgba(255,255,255,.2)}
+.hero .bar.over i{background:#ff7a7a}
+@media(max-width:520px){.stats{gap:6px}.stat{padding:8px 10px}}
+</style>
+<header class="hero">
+  <svg class="garland" viewBox="0 0 640 96" aria-hidden="true">
+    <defs>
+      <g id="bb"><line x1="0" y1="0" x2="0" y2="12" stroke="#d9e8c8" stroke-width="1.5"/><rect x="-4" y="10" width="8" height="5" rx="1" fill="#c9b98a"/><circle cy="27" r="12"/><circle cx="-4" cy="22" r="3.5" fill="#fff" opacity=".45"/></g>
+    </defs>
+    <path d="M0 6 C120 52 230 48 330 22 S540 0 640 34" fill="none" stroke="#d9e8c8" stroke-width="2"/>
+    <use href="#bb" x="70" y="22" fill="#8AB640"/>
+    <use href="#bb" x="160" y="36" fill="#46C6E5"/>
+    <use href="#bb" x="250" y="34" fill="#d23a3f"/>
+    <use href="#bb" x="340" y="21" fill="#FBF9F3"/>
+    <use href="#bb" x="430" y="12" fill="#29789E"/>
+    <use href="#bb" x="520" y="16" fill="#8AB640"/>
+    <use href="#bb" x="606" y="28" fill="#d23a3f"/>
+  </svg>
+  <div class="hero-in">
+    <div class="top">
+      <div><h1>Christmas presents</h1><p class="count ty" id="count"></p></div>
+      <div class="tools">
+        <label class="sr" for="year">Year</label><select id="year"></select>
+        <button class="ghost" data-act="secret" aria-label="Hide everything quickly">Hide</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>Spent so far</span><b id="spent">£0</b></div>
+      <div class="stat"><label for="budget">Overall budget</label><div class="bin">£<input id="budget" inputmode="decimal" placeholder="0" autocomplete="off"></div></div>
+      <div class="stat"><span id="leftL">left to spend</span><b id="left">£0</b></div>
+    </div>
+    <span class="bar" id="tbar"><i style="width:0"></i></span>
+  </div>
+</header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px)}
+.tabs button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:none;cursor:pointer;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--soft);color:var(--ink);font-weight:600}
+.tabs .n{font-size:13px;margin-left:4px;color:var(--mute)}
+main{max-width:1100px;margin:0 auto;padding:20px max(5vw,16px) 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.pcard{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;min-height:130px}
+.pcard:hover{border-color:var(--green)}
+.pname{font-family:"Special Elite",Georgia,serif;font-size:22px;line-height:1.15}
+.amt{font-size:20px;font-weight:600;white-space:nowrap}.amt small{font-weight:400;color:var(--mute);font-size:15px}
+.meta{font-size:14px;color:var(--mute)}.meta b{color:var(--berry);font-weight:600}
+.add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;margin-top:18px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:24px;text-align:center}
+.empty p{max-width:46ch;margin:0 auto 14px;color:var(--mute)}
+.sumline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;margin-bottom:10px}
+.sumline span{color:var(--mute)}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:12px}
+.grp.nudge{background:var(--soft)}.grp p{margin:0}
+.srow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.grp h3+.srow{border-top:0}
+.st b{display:block;font-weight:600}.st span{font-size:14px;color:var(--mute)}
+.pr{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.tick{width:44px;height:44px;border-radius:50%;border:2px solid var(--green);background:none;cursor:pointer;position:relative}
+.tick.on{background:var(--green)}.tick.on::after{content:"";position:absolute;left:15px;top:9px;width:9px;height:17px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.chip{display:inline-block;font-size:13px;padding:2px 9px;border-radius:20px;background:var(--soft);white-space:nowrap}
+.chip[data-s="to buy"]{background:#46C6E533}.chip[data-s=ordered]{background:#29789E33}.chip[data-s=arrived]{background:#8AB64044}.chip[data-s=wrapped]{background:#8AB640;color:#05270B}.chip[data-s=given]{background:var(--forest);color:#FBF9F3}
+.soon{color:var(--berry);font-weight:600}
+.mini{min-height:36px;padding:0 12px;font-size:14px}
+.bset{display:flex;gap:6px;flex-wrap:wrap}
+.add.add4{grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto auto}
+.empty-s{color:var(--mute)}
+footer{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:14px}
+footer details{margin-top:8px}footer summary{cursor:pointer;min-height:32px}
+footer .rowb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+@media(max-width:600px){.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.add .btn{grid-column:1/-1}.add.add4{grid-template-columns:minmax(0,1fr) auto auto}.add.add4 .btn{grid-column:auto;padding:0 12px}.add.add4 #qTitle{grid-column:1/-1}.srow{grid-template-columns:auto minmax(0,1fr) auto}.srow>.mini,.srow>.bset{grid-column:2/-1;justify-self:start}}
+</style>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" data-act="tab" data-tab="people">People</button>
+  <button role="tab" data-act="tab" data-tab="shop">Shopping list<span class="n" id="nShop"></span></button>
+  <button role="tab" data-act="tab" data-tab="cup">Gift cupboard<span class="n" id="nCup"></span></button>
+  <button role="tab" data-act="tab" data-tab="extras">Extras</button>
+</nav>
+<main id="main"></main>
+<footer>
+  <span id="sync">Saved on this device</span> <button class="link" id="hidNote" data-act="showAll" hidden>Show everyone</button>
+  <details>
+    <summary>Backup and restore</summary>
+    <div class="rowb"><button class="btn" data-act="copy">Copy backup</button></div>
+    <p>To restore, paste a backup below. It replaces everything here (you can undo straight afterwards).</p>
+    <label class="sr" for="restoreTxt">Backup text</label>
+    <textarea id="restoreTxt" placeholder="Paste backup here"></textarea>
+    <div class="rowb"><button class="btn" data-act="restore">Restore</button></div>
+  </details>
+</footer>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(5,39,11,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.ov.on{display:flex}
+.sheet{background:var(--bg);width:min(680px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 20px 28px;margin:0}
+@media(min-width:720px){.ov{align-items:center}.sheet{border-radius:18px}}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.shead input{font-family:"Special Elite",Georgia,serif;font-size:26px;border-color:transparent;background:transparent;padding-left:0}
+.shead input:hover,.shead input:focus{border-color:var(--line)}
+.f label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.gift{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.gt{text-align:left;background:none;border:0;padding:4px 0;cursor:pointer;min-height:44px}
+.gt b{display:block;font-weight:600}.gt span{font-size:14px;color:var(--mute)}
+.gift select{width:auto;min-height:40px;font-size:15px}
+.gright{display:flex;align-items:center;gap:8px}
+.spend{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px}
+.spend b{font-family:"Special Elite",Georgia,serif;font-weight:400;font-size:24px}
+.past{font-size:15px;color:var(--mute);padding:0;list-style:none;margin:0}.past li{padding:4px 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:18px}
+#decoy{position:fixed;inset:0;z-index:50;background:#FBF9F3;color:#05270B;display:none;padding:40px max(6vw,20px);overflow:auto}
+#decoy.on{display:block}#decoy h2{font-size:30px}#decoy li{margin:6px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(150%);background:#05270B;color:#FBF9F3;border-radius:12px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;z-index:60;transition:transform .25s;max-width:calc(100% - 24px)}
+#toast.on{transform:translateX(-50%)}
+#toast button{background:#8AB640;color:#05270B;border:0;border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;font-weight:600}
+#toast button[hidden]{display:none}
+</style>
+<div class="ov" id="pOv">
+  <div class="sheet f" role="dialog" aria-modal="true" aria-label="Person">
+    <div class="shead"><label class="sr" for="pName">Name</label><input id="pName" data-pf="name"><button class="btn" data-act="closeP">Done</button></div>
+    <div class="two">
+      <div><label for="pBudget">Budget for them (£)</label><input id="pBudget" data-pf="budget" inputmode="decimal" placeholder="No budget set"></div>
+      <div><label for="pNotes">Sizes, likes, no-gos</label><input id="pNotes" data-pf="notes" placeholder="e.g. size 12, no more mugs"></div>
+    </div>
+    <div id="pDyn"></div>
+    <form class="add add4" data-form="gift">
+      <label class="sr" for="qTitle">Present</label><input id="qTitle" name="qt" placeholder="Present or idea" required>
+      <label class="sr" for="qPrice">Price</label><input id="qPrice" name="qp" inputmode="decimal" placeholder="£">
+      <button class="btn">Add as idea</button>
+      <button type="button" class="btn pri" data-act="qBought">Already bought</button>
+    </form>
+    <div id="pPast"></div>
+    <div class="acts"><button class="btn warn" data-act="delP">Remove person</button><button class="btn" data-act="hideP">Hide this person</button><button class="btn pri" data-act="closeP">Done</button></div>
+  </div>
+</div>
+
+<div class="ov" id="eOv">
+  <form class="sheet f" id="editForm" data-form="edit" role="dialog" aria-modal="true" aria-label="Edit present">
+    <div class="shead"><h2>Present details</h2><button type="button" class="btn" data-act="closeE">Cancel</button></div>
+    <label for="eTitle">What is it?</label><input id="eTitle" name="gt" required>
+    <div class="two">
+      <div><label for="ePrice">Price (£)</label><input id="ePrice" name="gp" inputmode="decimal" placeholder="0.00"></div>
+      <div><label for="eStatus">Status</label><select id="eStatus" name="gs"></select></div>
+    </div>
+    <div class="two">
+      <div><label for="eFor">For</label><select id="eFor" name="gpid"></select></div>
+      <div><label for="eHow">Buying</label><select id="eHow" name="ghow"><option value="">Not sure yet</option><option value="online">Online</option><option value="shop">In person</option></select></div>
+    </div>
+    <label for="eShop">Shop or website</label><input id="eShop" name="gshop" placeholder="e.g. Waterstones, Amazon, the market">
+    <label for="eLink">Link</label><input id="eLink" name="glink" type="url" placeholder="https://">
+    <div id="eLinkOut"></div>
+    <label for="eNotes">Notes</label><textarea id="eNotes" name="gnotes" placeholder="Colour, size, she mentioned it in October..."></textarea>
+    <div class="two">
+      <div><label for="eWhere">Hidden where?</label><input id="eWhere" name="gwhere" placeholder="e.g. top of the wardrobe"></div>
+      <div><label for="eRet">Returns by</label><input id="eRet" name="gret" type="date"></div>
+    </div>
+    <div class="acts"><button type="button" class="btn warn" data-act="delG">Delete</button><button class="btn pri">Save</button></div>
+  </form>
+</div>
+
+<div id="decoy" aria-label="Practice notes">
+  <h2>Practice notes</h2>
+  <ul>
+    <li>Scales: C major, three octaves, slow separate bows</li>
+    <li>Ševčík Op. 8, shifting exercises 1 to 4</li>
+    <li>Watch the bow arm in the long notes, keep it near the bridge</li>
+    <li>Order more rosin</li>
+  </ul>
+  <button class="btn" data-act="unsecret">Back</button>
+</div>
+<div id="toast" role="status"><span id="toastT"></span><button id="toastU" data-act="undo" hidden>Undo</button></div>
+
+<script>
+{
+const ST=['idea','to buy','ordered','arrived','wrapped','given'];
+const LBL={'idea':'Idea','to buy':'To buy','ordered':'Ordered','arrived':'Arrived','wrapped':'Wrapped','given':'Given'};
+const NEXT={ordered:'arrived',arrived:'wrapped',wrapped:'given'};
+const KEY='violaness-xmas-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v??'').replace(/[£,\s]/g,''));return isFinite(n)?Math.round(n*100)/100:0};
+const has=v=>v!==''&&v!=null&&!isNaN(parseFloat(v));
+const gbp=n=>{n=Number(n)||0;return '£'+(Number.isInteger(n)?n.toLocaleString('en-GB'):n.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}))};
+const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
+const nowY=new Date().getFullYear();
+const blank=()=>({v:1,t:0,year:nowY,budgets:{},people:[],gifts:[],extras:[]});
+function norm(o){const b=blank();o=Object.assign(b,o||{});['people','gifts','extras'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});if(!o.budgets||typeof o.budgets!=='object')o.budgets={};o.year=Number(o.year)||nowY;return o}
+function load(){try{const r=localStorage.getItem(KEY);if(r)return norm(JSON.parse(r))}catch(e){}return null}
+let S=load()||blank();
+let tab='people',openP=null,editG=null,undoSnap=null,toastTimer=0;
+try{tab=localStorage.getItem(KEY+'-tab')||'people'}catch(e){}
+let hid=new Set();try{hid=new Set(JSON.parse(localStorage.getItem(KEY+'-hid')||'[]'))}catch(e){}
+function saveHid(){try{localStorage.setItem(KEY+'-hid',JSON.stringify([...hid]))}catch(e){}}
+const vis=()=>S.people.filter(p=>!hid.has(p.id));
+
+const gifts=()=>S.gifts.filter(g=>g.year==S.year&&!hid.has(g.pid));
+const bought=g=>ST.indexOf(g.status)>=2;
+const person=id=>S.people.find(p=>p.id===id);
+const extras=()=>S.extras.filter(x=>x.year==S.year);
+const spent=pid=>gifts().filter(g=>g.pid===pid&&bought(g)).reduce((a,g)=>a+num(g.price),0);
+const pname=pid=>person(pid)?.name||'Someone removed';
+
+function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}queuePush();render()}
+function snap(){undoSnap=JSON.stringify(S)}
+
+function toast(msg,undo){$('toastT').textContent=msg;$('toastU').hidden=!undo;$('toast').classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('on'),undo?7000:3500)}
+
+function sleeps(){const t=new Date();t.setHours(0,0,0,0);let c=new Date(t.getFullYear(),11,25);if(t>c)c=new Date(t.getFullYear()+1,11,25);const d=Math.round((c-t)/864e5);return d===0?'Happy Christmas!':d===1?'1 sleep to Christmas':d+' sleeps to Christmas'}
+function localDate(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null}
+function daysTo(s){const d=localDate(s);if(!d)return null;const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5)}
+function nice(s){const d=localDate(s);return d?d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}):''}
+
+function renderHead(){
+  const tot=vis().reduce((a,p)=>a+spent(p.id),0)+extras().filter(x=>x.bought).reduce((a,x)=>a+num(x.price),0);
+  const b=num(S.budgets[S.year]);
+  $('count').textContent=sleeps();
+  $('spent').textContent=gbp(tot);
+  const bi=$('budget');if(document.activeElement!==bi)bi.value=b?b:'';
+  const left=b-tot;
+  $('left').textContent=b?gbp(Math.abs(left)):'not set';
+  $('leftL').textContent=b?(left<0?'over budget':'left to spend'):'left to spend';
+  const bar=$('tbar');bar.classList.toggle('over',b>0&&left<0);bar.firstElementChild.style.width=(b?Math.min(100,tot/b*100):0)+'%';
+  const ys=new Set([nowY,nowY+1,S.year]);S.gifts.forEach(g=>ys.add(Number(g.year)));
+  $('year').innerHTML=[...ys].filter(Boolean).sort((a,b)=>b-a).map(y=>`<option value="${y}"${y==S.year?' selected':''}>Christmas ${y}</option>`).join('');
+  const g=gifts();
+  const ns=g.filter(x=>x.status==='to buy').length+extras().filter(x=>!x.bought).length;
+  $('nShop').textContent=ns?ns:'';
+  const nc=g.filter(x=>x.status==='arrived'||x.status==='wrapped').length;
+  $('nCup').textContent=nc?nc:'';
+  const hn=$('hidNote');hn.hidden=!hid.size;
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+}
+
+function addPersonForm(){return `<form class="add" data-form="person"><label class="sr" for="npName">Name</label><input id="npName" name="pn" placeholder="Add a person, e.g. Grandad" required><label class="sr" for="npBudget">Budget</label><input id="npBudget" name="pb" inputmode="decimal" placeholder="Budget £"><button class="btn pri">Add person</button></form>`}
+
+function vPeople(){
+  if(!S.people.length)return `<div class="empty"><h2>Who's on the list?</h2><p>Add everyone you're buying for. Each person gets a budget, a running total and their own page of present ideas.</p><button class="btn" data-act="demo">Fill with an example list</button></div>`+addPersonForm();
+  const cards=vis().map(p=>{
+    const s=spent(p.id),b=num(p.budget),gs=gifts().filter(g=>g.pid===p.id);
+    const ideas=gs.filter(g=>g.status==='idea').length,got=gs.filter(bought).length,wr=gs.filter(g=>g.status==='wrapped'||g.status==='given').length;
+    const over=b>0&&s>b;
+    const bits=[`${ideas} idea${ideas===1?'':'s'}`,`${got} bought`];if(wr)bits.push(`${wr} wrapped`);
+    return `<button class="pcard" data-act="openP" data-id="${esc(p.id)}"><span class="pname">${esc(p.name)}</span><span class="amt">${gbp(s)}${b?` <small>of ${gbp(b)}</small>`:' <small>spent</small>'}</span>${b?`<span class="bar${over?' over':''}"><i style="width:${Math.min(100,s/b*100)}%"></i></span>`:''}<span class="meta">${bits.join(' · ')}${over?` · <b>over by ${gbp(s-b)}</b>`:''}</span></button>`}).join('');
+  return `<div class="grid">${cards}</div>`+addPersonForm();
+}
+
+function srow(g){return `<div class="srow"><button class="tick" data-act="got" data-id="${esc(g.id)}" aria-label="Mark ${esc(g.title)} as bought"></button><div class="st"><b>${esc(g.title)}</b><span>for ${esc(pname(g.pid))}${g.how==='online'?' · online':g.how==='shop'?' · in person':''}</span></div><span class="pr">${has(g.price)?gbp(g.price):''}</span><button class="btn mini" data-act="editG" data-id="${esc(g.id)}">Details</button></div>`}
+
+function vShop(){
+  const list=gifts().filter(g=>g.status==='to buy');
+  const groups={};list.forEach(g=>{const k=(g.shop||'').trim()||(g.how==='online'?'Online, site not chosen':'Shop not chosen yet');(groups[k]=groups[k]||[]).push(g)});
+  const ex=extras().filter(x=>!x.bought);
+  const total=list.reduce((a,g)=>a+num(g.price),0)+ex.reduce((a,x)=>a+num(x.price),0);
+  const nobody=vis().filter(p=>!gifts().some(g=>g.pid===p.id&&g.status!=='idea'));
+  let h=`<div class="sumline"><h2>Shopping list</h2><span>${list.length+ex.length} to get · about ${gbp(total)}</span></div>`;
+  if(!list.length&&!ex.length)h+=`<p class="empty-s">Nothing to buy yet. Open someone's page and set an idea to <b>To buy</b> and it will turn up here, grouped by shop.</p>`;
+  Object.keys(groups).sort((a,b)=>a.localeCompare(b)).forEach(k=>{h+=`<section class="grp"><h3>${esc(k)}</h3>${groups[k].map(srow).join('')}</section>`});
+  if(ex.length)h+=`<section class="grp"><h3>Extras</h3>${ex.map(x=>`<div class="srow"><button class="tick" data-act="xtick" data-id="${esc(x.id)}" aria-label="Mark ${esc(x.title)} as bought"></button><div class="st"><b>${esc(x.title)}</b><span>${esc(x.cat||'Extras')}</span></div><span class="pr">${has(x.price)?gbp(x.price):''}</span></div>`).join('')}</section>`;
+  if(nobody.length)h+=`<section class="grp nudge"><h3>Nothing chosen yet for</h3><p>${nobody.map(p=>`<button class="link" data-act="openP" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join(', ')}</p></section>`;
+  return h;
+}
+
+function crow(g){const nx=NEXT[g.status];const d=daysTo(g.returns);
+  return `<div class="srow"><span class="chip" data-s="${esc(g.status)}">${LBL[g.status]||''}</span><div class="st"><b>${esc(g.title)}</b><span>for ${esc(pname(g.pid))}${g.returns?` · returns by ${nice(g.returns)}`:''}${d!=null&&d>=0&&d<7?' <span class="soon">soon</span>':''}</span></div><div class="bset"><button class="btn mini" data-act="editG" data-id="${esc(g.id)}">Details</button>${nx?`<button class="btn mini pri" data-act="adv" data-id="${esc(g.id)}">${LBL[nx]}</button>`:''}</div></div>`}
+
+function vCup(){
+  const g=gifts();
+  const way=g.filter(x=>x.status==='ordered');
+  const home=g.filter(x=>x.status==='arrived'||x.status==='wrapped');
+  const ret=g.filter(x=>x.returns&&x.status!=='given').sort((a,b)=>a.returns.localeCompare(b.returns));
+  const wr=home.filter(x=>x.status==='wrapped').length;
+  let h=`<div class="sumline"><h2>Gift cupboard</h2><span>${home.length} in the house · ${wr} wrapped · ${way.length} on the way</span></div>`;
+  if(!way.length&&!home.length)h+=`<p class="empty-s">Nothing hidden yet. Once a present is ordered or bought it lives here until it's given.</p>`;
+  if(way.length)h+=`<section class="grp"><h3>On its way</h3>${way.map(crow).join('')}</section>`;
+  const spots={};home.forEach(x=>{const k=(x.where||'').trim()||'Hiding place not noted';(spots[k]=spots[k]||[]).push(x)});
+  Object.keys(spots).sort((a,b)=>a.localeCompare(b)).forEach(k=>{h+=`<section class="grp"><h3>${esc(k)}</h3>${spots[k].map(crow).join('')}</section>`});
+  if(ret.length)h+=`<section class="grp nudge"><h3>Returns deadlines</h3>${ret.map(x=>{const d=daysTo(x.returns);return `<div class="srow"><span class="pr${d!=null&&d<7?' soon':''}">${nice(x.returns)}</span><div class="st"><b>${esc(x.title)}</b><span>${d==null?'':d<0?'deadline passed':d===0?'today':d===1?'tomorrow':d+' days left'}</span></div></div>`}).join('')}</section>`;
+  return h;
+}
+
+function vExtras(){
+  const ex=extras();
+  const got=ex.filter(x=>x.bought).reduce((a,x)=>a+num(x.price),0),all=ex.reduce((a,x)=>a+num(x.price),0);
+  let h=`<div class="sumline"><h2>Extras</h2><span>${gbp(got)} spent · ${gbp(all)} planned</span></div><p class="empty-s">Wrapping, cards, stamps, food, stocking fillers and the inevitable extra Sellotape. These count towards your overall total.</p>`;
+  if(ex.length)h+=`<section class="grp">${ex.map(x=>`<div class="srow"><button class="tick${x.bought?' on':''}" data-act="xtick" data-id="${esc(x.id)}" aria-label="${x.bought?'Bought':'Not bought'}: ${esc(x.title)}" aria-pressed="${!!x.bought}"></button><div class="st"><b>${esc(x.title)}</b><span>${esc(x.cat||'Other')}</span></div><span class="pr">${has(x.price)?gbp(x.price):''}</span><button class="btn mini warn" data-act="xdel" data-id="${esc(x.id)}">Remove</button></div>`).join('')}</section>`;
+  h+=`<form class="add" data-form="extra" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto"><label class="sr" for="xTitle">Item</label><input id="xTitle" name="xt" placeholder="e.g. Brown paper and string" required><label class="sr" for="xCat">Type</label><select id="xCat" name="xc"><option>Wrapping</option><option>Cards and postage</option><option>Stocking fillers</option><option>Food and drink</option><option>Decorations</option><option>Other</option></select><label class="sr" for="xPrice">Price</label><input id="xPrice" name="xp" inputmode="decimal" placeholder="£"><button class="btn pri">Add</button></form>`;
+  return h;
+}
+
+function renderMain(){$('main').innerHTML=tab==='shop'?vShop():tab==='cup'?vCup():tab==='extras'?vExtras():vPeople()}
+
+function renderSheet(){
+  const p=person(openP);if(!p){closeP();return}
+  const gs=gifts().filter(g=>g.pid===p.id).sort((a,b)=>ST.indexOf(a.status)-ST.indexOf(b.status));
+  const s=spent(p.id),b=num(p.budget),over=b>0&&s>b;
+  const plan=gs.filter(g=>!bought(g)&&g.status==='to buy').reduce((a,g)=>a+num(g.price),0);
+  let h=`<div class="spend"><span>Spent on ${esc(p.name)}</span><b>${gbp(s)}${b?` <small style="font-size:16px">of ${gbp(b)}</small>`:''}</b></div>`;
+  if(b)h+=`<span class="bar${over?' over':''}"><i style="width:${Math.min(100,s/b*100)}%"></i></span>`;
+  h+=`<p class="meta">${over?`<b>Over by ${gbp(s-b)}.</b> `:b?`${gbp(b-s)} left. `:''}${plan?`Another ${gbp(plan)} on the to-buy list.`:''}</p>`;
+  h+=`<h3>Ideas and presents for ${S.year}</h3>`;
+  h+=gs.length?gs.map(g=>`<div class="gift"><button class="gt" data-act="editG" data-id="${esc(g.id)}"><b>${esc(g.title)}</b><span>${[g.shop,g.where?'hidden: '+g.where:'',g.notes].filter(Boolean).map(esc).join(' · ')||'Tap for details'}</span></button><div class="gright"><span class="pr">${has(g.price)?gbp(g.price):''}</span><label class="sr" for="st-${esc(g.id)}">Status</label><select id="st-${esc(g.id)}" data-st="${esc(g.id)}">${ST.map(k=>`<option value="${k}"${k===g.status?' selected':''}>${LBL[k]}</option>`).join('')}</select></div></div>`).join(''):`<p class="empty-s">No ideas yet. Jot them down below as they come to you.</p>`;
+  $('pDyn').innerHTML=h;
+  const past=S.gifts.filter(g=>g.pid===p.id&&g.year!=S.year).sort((a,b)=>b.year-a.year);
+  $('pPast').innerHTML=past.length?`<h3 style="margin-top:20px">Other years</h3><ul class="past">${past.map(g=>`<li>${esc(g.year)} · ${esc(g.title)}${has(g.price)?' · '+gbp(g.price):''} · ${LBL[g.status]||''}</li>`).join('')}</ul>`:'';
+}
+
+function openPerson(id){const p=person(id);if(!p)return;openP=id;$('pName').value=p.name||'';$('pBudget').value=has(p.budget)?p.budget:'';$('pNotes').value=p.notes||'';renderSheet();$('pOv').classList.add('on');document.body.style.overflow='hidden'}
+function closeP(){openP=null;$('pOv').classList.remove('on');if(!editG)document.body.style.overflow=''}
+
+function linkOut(v){const o=$('eLinkOut');o.innerHTML=/^https:\/\//i.test(v||'')?`<a href="${esc(v)}" target="_blank" rel="noopener">Open link</a>`:''}
+function openEdit(id){
+  const g=S.gifts.find(x=>x.id===id);if(!g)return;editG=id;
+  $('eStatus').innerHTML=ST.map(k=>`<option value="${k}">${LBL[k]}</option>`).join('');
+  $('eFor').innerHTML=vis().map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  $('eTitle').value=g.title||'';$('ePrice').value=has(g.price)?g.price:'';$('eStatus').value=g.status||'idea';$('eFor').value=g.pid;$('eHow').value=g.how||'';
+  $('eShop').value=g.shop||'';$('eLink').value=g.link||'';$('eNotes').value=g.notes||'';$('eWhere').value=g.where||'';$('eRet').value=g.returns||'';
+  linkOut(g.link);$('eOv').classList.add('on');document.body.style.overflow='hidden';
+}
+function closeE(){editG=null;$('eOv').classList.remove('on');if(!openP)document.body.style.overflow=''}
+
+function quickAdd(status){
+  const t=$('qTitle'),pr=$('qPrice'),title=t.value.trim();
+  if(!openP)return;if(!title){t.focus();toast('Type what the present is first');return}
+  const price=has(pr.value)?num(pr.value):'';
+  S.gifts.push({id:uid(),pid:openP,year:S.year,title,price,status,shop:'',how:'',link:'',notes:'',where:'',returns:''});
+  t.value='';pr.value='';save();
+  if(status==='idea'){t.focus();return}
+  toast(price===''?'Added as bought. Tap it to add the price and where it\'s hidden.':'Added as bought. Tap it to note where it\'s hidden, or set it to Ordered if it\'s in the post.');
+}
+
+function render(){renderHead();renderMain();if(openP)renderSheet()}
+
+function demo(){
+  const a=uid(),b=uid(),c=uid(),y=S.year;
+  S.people.push({id:a,name:'Mum',budget:60,notes:'Loves the garden, size 14'},{id:b,name:'Sam',budget:40,notes:''},{id:c,name:'Auntie Jo',budget:25,notes:'No more candles'});
+  const G=(pid,title,price,status,o)=>S.gifts.push(Object.assign({id:uid(),pid,year:y,title,price,status,shop:'',how:'',link:'',notes:'',where:'',returns:''},o||{}));
+  G(a,'Kneeling pad and gloves',22,'wrapped',{shop:'Garden centre',how:'shop',where:'Top of the wardrobe'});
+  G(a,'Seed tin',18,'to buy',{shop:'Garden centre',how:'shop'});
+  G(a,'Bird feeder',30,'idea');
+  G(b,'Board game',28,'ordered',{shop:'Online',how:'online',returns:y+'-12-30'});
+  G(b,'Fancy socks',9,'to buy',{shop:'Market',how:'shop'});
+  G(c,'Bookshop voucher',20,'arrived',{where:'Desk drawer'});
+  G(a,'Cosy cardigan',35,'given',{year:y-1});
+  S.extras.push({id:uid(),year:y,title:'Wrapping paper and tape',cat:'Wrapping',price:12,bought:true},{id:uid(),year:y,title:'Christmas cards and stamps',cat:'Cards and postage',price:15,bought:false});
+  if(!num(S.budgets[y]))S.budgets[y]=200;
+  save();toast('Example list added. Remove anyone you like.');
+}
+
+document.addEventListener('click',e=>{
+  if(e.target.classList.contains('ov')){if(e.target.id==='eOv')closeE();else closeP();return}
+  const el=e.target.closest('[data-act]');if(!el||el.tagName==='SELECT')return;
+  const a=el.dataset.act,id=el.dataset.id;
+  if(a==='tab'){tab=el.dataset.tab;try{localStorage.setItem(KEY+'-tab',tab)}catch(x){}render();window.scrollTo({top:0})}
+  else if(a==='openP')openPerson(id);
+  else if(a==='closeP')closeP();
+  else if(a==='closeE')closeE();
+  else if(a==='editG')openEdit(id);
+  else if(a==='demo')demo();
+  else if(a==='qBought')quickAdd('arrived');
+  else if(a==='got'){const g=S.gifts.find(x=>x.id===id);if(!g)return;g.status=g.how==='online'?'ordered':'arrived';save();if(!has(g.price)){openEdit(id);toast('Ticked off. Add what it cost.');$('ePrice').focus()}else toast(`${g.title} ticked off`)}
+  else if(a==='adv'){const g=S.gifts.find(x=>x.id===id);if(g&&NEXT[g.status]){g.status=NEXT[g.status];save()}}
+  else if(a==='xtick'){const x=S.extras.find(v=>v.id===id);if(x){x.bought=!x.bought;save()}}
+  else if(a==='xdel'){snap();S.extras=S.extras.filter(v=>v.id!==id);save();toast('Removed','undo')}
+  else if(a==='delP'){const p=person(openP);if(!p)return;snap();S.people=S.people.filter(v=>v.id!==p.id);S.gifts=S.gifts.filter(g=>g.pid!==p.id);closeP();save();toast(`${p.name} removed`,'undo')}
+  else if(a==='delG'){if(!editG)return;snap();S.gifts=S.gifts.filter(g=>g.id!==editG);closeE();save();toast('Present deleted','undo')}
+  else if(a==='undo'){if(undoSnap){S=norm(JSON.parse(undoSnap));undoSnap=null;if(openP&&!person(openP))closeP();save();toast('Undone')}}
+  else if(a==='hideP'){const p=person(openP);if(!p)return;hid.add(p.id);saveHid();closeP();render();toast(`${p.name} is hidden. Tap Show everyone at the very bottom to bring them back.`)}
+  else if(a==='showAll'){hid.clear();saveHid();render();toast('Everyone is back')}
+  else if(a==='secret'){closeE();closeP();$('decoy').classList.add('on')}
+  else if(a==='unsecret')$('decoy').classList.remove('on');
+  else if(a==='copy'){const t=JSON.stringify(S);navigator.clipboard.writeText(t).then(()=>toast('Backup copied. Paste it into a note to keep it safe.'),()=>{$('restoreTxt').value=t;$('restoreTxt').select();toast('Copy blocked, the backup is in the box below to copy by hand')})}
+  else if(a==='restore'){try{const o=JSON.parse($('restoreTxt').value);if(!o||!Array.isArray(o.people))throw 0;snap();S=norm(o);$('restoreTxt').value='';closeP();save();toast('Backup restored','undo')}catch(x){toast('That doesn\'t look like a backup')}}
+});
+
+document.addEventListener('submit',e=>{
+  const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();
+  const k=f.dataset.form,v=n=>(f.elements.namedItem(n)?.value||'').trim();
+  if(k==='person'){if(!v('pn'))return;S.people.push({id:uid(),name:v('pn'),budget:has(v('pb'))?num(v('pb')):'',notes:''});save();const n=$('npName');if(n)n.focus()}
+  else if(k==='gift')quickAdd('idea');
+  else if(k==='extra'){if(!v('xt'))return;S.extras.push({id:uid(),year:S.year,title:v('xt'),cat:v('xc'),price:has(v('xp'))?num(v('xp')):'',bought:false});save();const n=$('xTitle');if(n)n.focus()}
+  else if(k==='edit'){const g=S.gifts.find(x=>x.id===editG);if(!g)return closeE();
+    Object.assign(g,{title:v('gt')||g.title,price:has(v('gp'))?num(v('gp')):'',status:v('gs'),pid:v('gpid')||g.pid,how:v('ghow'),shop:v('gshop'),link:v('glink'),notes:v('gnotes'),where:v('gwhere'),returns:v('gret')});
+    closeE();save();toast('Saved')}
+});
+
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.st){const g=S.gifts.find(x=>x.id===t.dataset.st);if(!g)return;g.status=t.value;save();if(bought(g)&&!has(g.price))toast('No price yet, tap the present to add it')}
+  else if(t.dataset.pf){const p=person(openP);if(!p)return;const f=t.dataset.pf;if(f==='name'){if(!t.value.trim()){t.value=p.name;return}p.name=t.value.trim()}else if(f==='budget')p.budget=has(t.value)?num(t.value):'';else p.notes=t.value.trim();save()}
+  else if(t.id==='budget'){S.budgets[S.year]=has(t.value)?num(t.value):'';save()}
+  else if(t.id==='year'){S.year=Number(t.value)||nowY;closeP();save()}
+});
+$('eLink').addEventListener('input',e=>linkOut(e.target.value));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('decoy').classList.contains('on'))$('decoy').classList.remove('on');else if(editG)closeE();else if(openP)closeP()}});
+
+let ref=null,pushChain=Promise.resolve(),pushTimer=0;
+function setSync(t){$('sync').textContent=t}
+function queuePush(){if(!ref)return;clearTimeout(pushTimer);pushTimer=setTimeout(()=>{const body={json:JSON.stringify(S),t:S.t};pushChain=pushChain.then(()=>ref.set(body)).then(()=>setSync('Saved to your account, so it shows on all your devices')).catch(()=>setSync('Saved on this device, account save will retry'))},700)}
+async function connect(){
+  if(!window.claude||typeof window.claude.use!=='function'){setSync('Saved on this device');return}
+  setSync('Connecting to your account...');
+  const timer=setTimeout(()=>{if(!ref)setSync('Saved on this device')},10000);
+  try{
+    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(!db||!user){clearTimeout(timer);setSync('Saved on this device');return}
+    const id=await user.id();
+    const r=db.collection('data/users/'+id).doc('presents');
+    const got=await r.get();
+    clearTimeout(timer);ref=r;
+    const d=got&&typeof got.data==='function'?got.data():got;
+    if(d&&d.json&&(Number(d.t)||0)>(S.t||0)){S=norm(JSON.parse(d.json));try{localStorage.setItem(KEY,d.json)}catch(x){}render()}
+    else if(S.t)queuePush();
+    setSync('Saved to your account, so it shows on all your devices');
+  }catch(x){clearTimeout(timer);setSync('Saved on this device')}
+}
+
+render();
+connect();
+}
+</script>
+</body>
+</html>
